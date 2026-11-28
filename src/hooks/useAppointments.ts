@@ -15,6 +15,7 @@ import {
 import { db } from "../lib/firebase";
 import { useAccount } from "./useAccount";
 import { dateFromDayKey, startOfNextDay } from "../lib/keys";
+import { invalidateYearlyClientsCache } from "./useClientsYearly";
 
 export type Appointment = {
   id: string;
@@ -32,6 +33,7 @@ export type Appointment = {
 
 export async function deleteAppointment(accountId: string, id: string) {
   await deleteDoc(doc(db, "accounts", accountId, "appointments", id));
+  invalidateYearlyClientsCache(accountId);
 }
 
 export async function updateAppointment(
@@ -48,11 +50,14 @@ export async function updateAppointment(
   }>
 ) {
   await updateDoc(doc(db, "accounts", accountId, "appointments", id), data);
+  invalidateYearlyClientsCache(accountId);
 }
 
 export async function createAppointment(accountId: string, data: any) {
   const ref = collection(db, "accounts", accountId, "appointments");
-  return await addDoc(ref, data);
+  const res = await addDoc(ref, data);
+  invalidateYearlyClientsCache(accountId);
+  return res;
 }
 
 export function useAppointmentsByDay(dayKey?: string) {

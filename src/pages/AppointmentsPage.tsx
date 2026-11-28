@@ -22,6 +22,7 @@ import Toast, { ToastMessage } from "../components/Toast";
 import { db } from "../lib/firebase";
 import { useAccount } from "../hooks/useAccount";
 import { dayKeyFromDate, monthKeyFromDate } from "../lib/keys";
+import { invalidateYearlyClientsCache } from "../hooks/useClientsYearly";
 import { fmtDate, fmtTime } from "../lib/normalize";
 
 function formatYMD(d: Date) {
@@ -170,6 +171,8 @@ export default function AppointmentsPage() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+
+      invalidateYearlyClientsCache(accountId, startDateTime.getFullYear());
 
       confetti({
         particleCount: 60,

@@ -15,6 +15,11 @@ import {
 import { db } from "../lib/firebase";
 import { useAccount } from "./useAccount";
 import { normalizeText } from "../lib/normalize";
+import {
+  appendClientToCache,
+  invalidateClientsCache,
+  invalidateYearlyClientsCache,
+} from "./useClientsYearly";
 
 export type Client = {
   id: string;
@@ -41,6 +46,8 @@ export async function deleteClientCascade(accountId: string, clientId: string) {
   batch.delete(clientRef);
 
   await batch.commit();
+  invalidateClientsCache(accountId);
+  invalidateYearlyClientsCache(accountId);
 }
 
 export function useClientsSearch(text: string) {
@@ -81,11 +88,20 @@ export function useClientsSearch(text: string) {
 
 export async function createClientDirect(accountId: string, name: string, phone?: string) {
   const ref = collection(db, "accounts", accountId, "clients");
+  const trimmedName = name.trim();
+  const trimmedPhone = phone?.trim() || "";
+  const nameLower = normalizeText(trimmedName);
   const docRef = await addDoc(ref, {
-    name: name.trim(),
-    nameLower: normalizeText(name),
-    phone: phone?.trim() || "",
+    name: trimmedName,
+    nameLower,
+    phone: trimmedPhone,
     createdAt: serverTimestamp(),
+  });
+  appendClientToCache(accountId, {
+    id: docRef.id,
+    name: trimmedName,
+    nameLower,
+    phone: trimmedPhone,
   });
   return docRef.id;
 }

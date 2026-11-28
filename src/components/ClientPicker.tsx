@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Search, UserCheck, Plus, Check } from "lucide-react";
 import { useClientsSearch, Client } from "../hooks/useClients";
+import { appendClientToCache } from "../hooks/useClientsYearly";
 import { useAccount } from "../hooks/useAccount";
 import { normalizeText } from "../lib/normalize";
 import { db } from "../lib/firebase";
@@ -30,6 +31,12 @@ export default function ClientPicker({ value, onChange }: Props) {
         name,
         nameLower: normalizeText(name),
         createdAt: serverTimestamp(),
+      });
+
+      appendClientToCache(accountId, {
+        id: docRef.id,
+        name,
+        nameLower: normalizeText(name),
       });
 
       onChange({ clientId: docRef.id, clientName: name });
