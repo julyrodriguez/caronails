@@ -23,6 +23,7 @@ import AppHeader from "../components/AppHeader";
 import BottomNav from "../components/BottomNav";
 import Modal from "../components/Modal";
 import Toast, { ToastMessage } from "../components/Toast";
+import UpcomingEventsBanner from "../components/UpcomingEventsBanner";
 import { useAccount } from "../hooks/useAccount";
 import {
   useAppointmentsByRange,
@@ -101,9 +102,15 @@ export default function CalendarPage() {
   const { items: allMonthAppointments, loading: apptsLoading } =
     useAppointmentsByRange(rangeStart, rangeEnd);
 
-  // Faculty and exam hooks
+  // Faculty, exam and event hooks
   const { getBlocksForDay, hasFacultyOnDate } = useFacultySchedule();
-  const { getExamsForDay, examDayKeys } = useExamDays();
+  const {
+    allItems: allAcademicItems,
+    getExamsForDay,
+    getEventsForDay,
+    examDayKeys,
+    eventDayKeys,
+  } = useExamDays();
 
   // Selected Day appointments
   const selectedDayKey = useMemo(() => dayKeyFromDate(selectedDate), [selectedDate]);
@@ -125,6 +132,10 @@ export default function CalendarPage() {
   const dayExams = useMemo(() => {
     return getExamsForDay(selectedDayKey);
   }, [getExamsForDay, selectedDayKey]);
+
+  const dayEvents = useMemo(() => {
+    return getEventsForDay(selectedDayKey);
+  }, [getEventsForDay, selectedDayKey]);
 
   // Daily metrics
   const dailyPaidTotal = dayAppointments
@@ -312,6 +323,14 @@ export default function CalendarPage() {
       <AppHeader subtitle="Agenda y Planificación" />
       <Toast flash={toast} onClose={() => setToast(null)} />
 
+      <UpcomingEventsBanner
+        items={allAcademicItems}
+        onSelectDate={(date) => {
+          setSelectedDate(date);
+          setCurrentMonthDate(new Date(date.getFullYear(), date.getMonth(), 1));
+        }}
+      />
+
       <main className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 space-y-4">
         {/* Mode Selector Capsule */}
         <div className="flex items-center justify-between gap-2">
@@ -405,6 +424,7 @@ export default function CalendarPage() {
                 // Eventos del día
                 const hasFaculty = hasFacultyOnDate(date);
                 const hasExam = examDayKeys.has(dayKey);
+                const hasEvent = eventDayKeys.has(dayKey);
 
                 const hasAppts = countAppts > 0;
 
@@ -455,13 +475,41 @@ export default function CalendarPage() {
                           className={`w-1.5 h-1.5 rounded-full ${
                             isSelected ? "bg-amber-300" : "bg-[#C57D5D]"
                           }`}
-                          title="Examen"
+                          title="Parcial / Final"
+                        />
+                      )}
+                      {hasEvent && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isSelected ? "bg-cyan-200" : "bg-[#2D8A9E]"
+                          }`}
+                          title="Evento"
                         />
                       )}
                     </div>
                   </button>
                 );
               })}
+            </div>
+
+            {/* Subtle color legend */}
+            <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 mt-3 pt-2.5 border-t border-[#EED7E2]/50 text-[10px] font-bold text-[#826F84]">
+              <span className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D48C9E]" />
+                Turnos
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7D6B90]" />
+                Facultad
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C57D5D]" />
+                Parciales
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2D8A9E]" />
+                Eventos
+              </span>
             </div>
           </div>
         )}
@@ -480,6 +528,7 @@ export default function CalendarPage() {
                 const hasAppts = count > 0;
                 const hasFaculty = hasFacultyOnDate(date);
                 const hasExam = examDayKeys.has(dk);
+                const hasEvent = eventDayKeys.has(dk);
 
                 return (
                   <button
@@ -507,10 +556,24 @@ export default function CalendarPage() {
                           }`}
                         />
                       )}
-                      {(hasFaculty || hasExam) && (
+                      {hasFaculty && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            isSelected ? "bg-white/70" : "bg-[#7D6B90]"
+                            isSelected ? "bg-white/80" : "bg-[#7D6B90]"
+                          }`}
+                        />
+                      )}
+                      {hasExam && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isSelected ? "bg-amber-300" : "bg-[#C57D5D]"
+                          }`}
+                        />
+                      )}
+                      {hasEvent && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isSelected ? "bg-cyan-200" : "bg-[#2D8A9E]"
                           }`}
                         />
                       )}
@@ -573,8 +636,8 @@ export default function CalendarPage() {
             )}
           </div>
 
-          {/* Banner of Faculty or Exam if any today */}
-          {(dayFacultyBlocks.length > 0 || dayExams.length > 0) && (
+          {/* Banner of Faculty, Exam or Event if any today */}
+          {(dayFacultyBlocks.length > 0 || dayExams.length > 0 || dayEvents.length > 0) && (
             <div className="pt-2.5 border-t border-[#EED7E2]/50 space-y-2">
               {dayFacultyBlocks.map((b) => (
                 <div
@@ -601,6 +664,21 @@ export default function CalendarPage() {
                     <span>Parcial / Examen:</span>{" "}
                     <span className="font-semibold text-[#2E1E2F]">
                       {e.label} {e.startTime ? `(${e.startTime} hs)` : ""}
+                    </span>
+                  </div>
+                </div>
+              ))}
+
+              {dayEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="flex items-center gap-2 p-2.5 rounded-2xl bg-[#EBF6F9] border border-[#C5E2EB] text-[#2D8A9E]"
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <div className="text-xs font-bold truncate">
+                    <span>Evento:</span>{" "}
+                    <span className="font-semibold text-[#2E1E2F]">
+                      {ev.label} {ev.startTime ? `(${ev.startTime} hs)` : ""}
                     </span>
                   </div>
                 </div>

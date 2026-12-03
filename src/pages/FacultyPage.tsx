@@ -2,13 +2,12 @@ import React, { useState, useMemo } from "react";
 import {
   GraduationCap,
   BookOpen,
+  Sparkles,
   Plus,
   Trash2,
   Clock,
   ChevronDown,
-  Calendar as CalendarIcon,
   Info,
-  Check,
 } from "lucide-react";
 
 import AppHeader from "../components/AppHeader";
@@ -20,7 +19,7 @@ import {
   useExamDays,
   weekdayName,
 } from "../hooks/useFacultySchedule";
-import { fmtDate } from "../lib/normalize";
+import { dayKeyFromDate } from "../lib/keys";
 
 const WEEKDAYS = [
   { label: "Lunes", value: 1 },
@@ -35,10 +34,11 @@ export default function FacultyPage() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const { blocks, addBlock, removeBlock } = useFacultySchedule();
-  const { exams, addExam, removeExam } = useExamDays();
+  const { exams, events, addExam, addEvent, removeExam, removeEvent } = useExamDays();
 
-  const todayKey = useMemo(() => new Date().toISOString().split("T")[0], []);
+  const todayKey = useMemo(() => dayKeyFromDate(new Date()), []);
   const [showPastExams, setShowPastExams] = useState(false);
+  const [showPastEvents, setShowPastEvents] = useState(false);
 
   const upcomingExams = useMemo(
     () => exams.filter((e) => e.date >= todayKey),
@@ -49,9 +49,19 @@ export default function FacultyPage() {
     [exams, todayKey]
   );
 
+  const upcomingEvents = useMemo(
+    () => events.filter((e) => e.date >= todayKey),
+    [events, todayKey]
+  );
+  const pastEvents = useMemo(
+    () => events.filter((e) => e.date < todayKey),
+    [events, todayKey]
+  );
+
   // Modals state
   const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
   const [isExamModalOpen, setIsExamModalOpen] = useState(false);
+  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
 
   // New Block form state
   const [blockDay, setBlockDay] = useState(1);
@@ -60,9 +70,14 @@ export default function FacultyPage() {
   const [blockEnd, setBlockEnd] = useState("18:00");
 
   // New Exam form state
-  const [examDate, setExamDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [examDate, setExamDate] = useState(() => dayKeyFromDate(new Date()));
   const [examLabel, setExamLabel] = useState("");
   const [examTime, setExamTime] = useState("09:00");
+
+  // New Event form state
+  const [eventDate, setEventDate] = useState(() => dayKeyFromDate(new Date()));
+  const [eventLabel, setEventLabel] = useState("");
+  const [eventTime, setEventTime] = useState("");
 
   async function handleCreateBlock(e: React.FormEvent) {
     e.preventDefault();
@@ -116,9 +131,36 @@ export default function FacultyPage() {
     }
   }
 
+  async function handleCreateEvent(e: React.FormEvent) {
+    e.preventDefault();
+    if (!eventLabel.trim()) return;
+
+    try {
+      await addEvent({
+        date: eventDate,
+        label: eventLabel.trim(),
+        ...(eventTime ? { startTime: eventTime } : {}),
+      });
+      setIsEventModalOpen(false);
+      setEventLabel("");
+      setEventTime("");
+      setToast({
+        type: "ok",
+        title: "Evento Registrado",
+        message: `Evento agendado para el ${eventDate}.`,
+      });
+    } catch (err: any) {
+      setToast({
+        type: "err",
+        title: "Error",
+        message: err.message,
+      });
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF5F8] pb-24">
-      <AppHeader title="Facultad & Estudio" subtitle="Horarios de cursada y parciales" />
+      <AppHeader title="Facultad & Estudio" subtitle="Horarios, parciales y eventos" />
       <Toast flash={toast} onClose={() => setToast(null)} />
 
       <main className="max-w-xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
@@ -126,7 +168,7 @@ export default function FacultyPage() {
         <div className="p-4 rounded-3xl bg-[#F3EEF7] border border-[#D8CFE0] flex items-start gap-3 text-[#7D6B90]">
           <Info className="w-5 h-5 shrink-0 mt-0.5" />
           <p className="text-xs font-semibold leading-relaxed">
-            Los horarios fijos de cursada y las fechas de exámenes se muestran
+            Los horarios fijos de cursada, las fechas de exámenes y tus eventos se muestran
             automáticamente en tu calendario para que organices tus turnos sin
             superponerlos.
           </p>
@@ -303,6 +345,119 @@ export default function FacultyPage() {
             )}
           </div>
         </div>
+
+        {/* Section 3: Events / Eventos */}
+        <div className="space-y-3 pt-2">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#2D8A9E]" />
+              <h3 className="text-sm font-black uppercase tracking-wider text-[#2E1E2F]">
+                Días de Eventos
+              </h3>
+            </div>
+
+            <button
+              onClick={() => setIsEventModalOpen(true)}
+              className="px-3 py-1.5 rounded-xl bg-[#2D8A9E] text-white text-xs font-extrabold flex items-center gap-1 hover:bg-[#237182] active:scale-95 transition-all shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nuevo Evento</span>
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {upcomingEvents.length === 0 ? (
+              <div className="bg-white rounded-3xl p-6 text-center border border-[#EED7E2] text-xs font-medium text-[#826F84]">
+                No tienes eventos futuros registrados.
+              </div>
+            ) : (
+              upcomingEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="bg-white rounded-3xl p-4 border border-[#EED7E2] subtle-shadow flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EBF6F9] border border-[#C5E2EB] flex flex-col items-center justify-center text-[#2D8A9E]">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+
+                    <div>
+                      <h4 className="font-extrabold text-sm text-[#2E1E2F]">
+                        {ev.label}
+                      </h4>
+                      <p className="text-xs text-[#2D8A9E] font-semibold mt-0.5">
+                        {ev.date} {ev.startTime ? `• ${ev.startTime} hs` : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => removeEvent(ev.id)}
+                    className="p-2 rounded-xl text-[#826F84] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
+                    title="Eliminar evento"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))
+            )}
+
+            {/* Collapsible Past Events Section */}
+            {pastEvents.length > 0 && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPastEvents(!showPastEvents)}
+                  className="w-full py-3 px-4 rounded-2xl bg-white border border-[#EED7E2] flex items-center justify-between text-xs font-bold text-[#826F84] hover:text-[#2E1E2F] hover:border-[#2D8A9E]/50 transition-all shadow-xs"
+                >
+                  <span className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#826F84]" />
+                    <span>Eventos pasados ({pastEvents.length})</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      showPastEvents ? "rotate-180 text-[#2D8A9E]" : ""
+                    }`}
+                  />
+                </button>
+
+                {showPastEvents && (
+                  <div className="mt-2 space-y-2 animate-fade-in">
+                    {pastEvents.map((ev) => (
+                      <div
+                        key={ev.id}
+                        className="bg-white/80 rounded-3xl p-3.5 border border-[#EED7E2] flex items-center justify-between gap-3 opacity-80 hover:opacity-100 transition-opacity"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-[#FAF5F8] border border-[#EED7E2] flex flex-col items-center justify-center text-[#826F84]">
+                            <Sparkles className="w-4 h-4" />
+                          </div>
+
+                          <div>
+                            <h4 className="font-bold text-xs text-[#2E1E2F]">
+                              {ev.label}
+                            </h4>
+                            <p className="text-[11px] text-[#826F84] font-medium mt-0.5">
+                              {ev.date} {ev.startTime ? `• ${ev.startTime} hs` : ""} (Finalizado)
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => removeEvent(ev.id)}
+                          className="p-2 rounded-xl text-[#826F84] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
+                          title="Eliminar evento pasado"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </main>
 
       {/* Modal 1: New Faculty Block */}
@@ -432,6 +587,63 @@ export default function FacultyPage() {
               className="w-full py-3.5 px-4 rounded-2xl bg-[#C57D5D] text-white font-extrabold text-sm hover:bg-[#B06B4D] active:scale-95 transition-all shadow-md"
             >
               Guardar Fecha de Examen
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal 3: New Event */}
+      <Modal
+        isOpen={isEventModalOpen}
+        onClose={() => setIsEventModalOpen(false)}
+        title="Registrar Evento"
+      >
+        <form onSubmit={handleCreateEvent} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#826F84] pl-1">
+              Fecha del Evento
+            </label>
+            <input
+              type="date"
+              required
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              className="w-full px-4 py-3 rounded-2xl bg-[#FAF5F8] border border-[#EED7E2] text-[#2E1E2F] font-bold text-sm focus:outline-none focus:border-[#2D8A9E]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#826F84] pl-1">
+              Nombre del Evento
+            </label>
+            <input
+              type="text"
+              required
+              value={eventLabel}
+              onChange={(e) => setEventLabel(e.target.value)}
+              placeholder="Ej: Congreso / Cumpleaños / Entrega TP"
+              className="w-full px-4 py-3 rounded-2xl bg-[#FAF5F8] border border-[#EED7E2] text-[#2E1E2F] font-bold text-sm focus:outline-none focus:border-[#2D8A9E]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#826F84] pl-1">
+              Horario (opcional)
+            </label>
+            <input
+              type="time"
+              value={eventTime}
+              onChange={(e) => setEventTime(e.target.value)}
+              className="w-full px-4 py-3 rounded-2xl bg-[#FAF5F8] border border-[#EED7E2] text-[#2E1E2F] font-bold text-sm focus:outline-none focus:border-[#2D8A9E]"
+            />
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              className="w-full py-3.5 px-4 rounded-2xl bg-[#2D8A9E] text-white font-extrabold text-sm hover:bg-[#237182] active:scale-95 transition-all shadow-md"
+            >
+              Guardar Evento
             </button>
           </div>
         </form>

@@ -21,6 +21,8 @@
     --color-faculty-soft: #F3EEF7;
     --color-exam: #C57D5D;
     --color-exam-soft: #FAF1EC;
+    --color-event: #2D8A9E;
+    --color-event-soft: #EBF6F9;
   }
 
   body {
@@ -69,6 +71,21 @@
 
 .glow-primary {
   box-shadow: 0 6px 20px rgba(212, 140, 158, 0.28);
+}
+
+@keyframes bannerSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-banner-slide {
+  animation: bannerSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Custom scrollbar */

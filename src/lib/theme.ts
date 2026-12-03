@@ -26,5 +26,10 @@ export const THEME = {
   examSoft: "#FAF1EC",
   examBorder: "#E8D2C5",
 
+  // Events / Eventos especiales (azul petróleo / teal suave)
+  event: "#2D8A9E",
+  eventSoft: "#EBF6F9",
+  eventBorder: "#C5E2EB",
+
   shadow: "rgba(212, 140, 158, 0.14)",
 };

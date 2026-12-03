@@ -24,10 +24,13 @@ export type FacultyBlock = {
   endDate?: string;
 };
 
+export type ExamDayType = "exam" | "event";
+
 export type ExamDay = {
   id: string;
   date: string; // "YYYY-MM-DD"
-  label: string; // "Parcial Bioquímica"
+  label: string; // "Parcial Bioquímica" o nombre del evento
+  type?: ExamDayType; // undefined se trata como "exam" para retrocompatibilidad
   startTime?: string;
   endTime?: string;
   description?: string;
@@ -136,7 +139,7 @@ export function useFacultySchedule() {
 
 export function useExamDays() {
   const { accountId } = useAccount();
-  const [exams, setExams] = useState<ExamDay[]>([]);
+  const [allItems, setAllItems] = useState<ExamDay[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -150,18 +153,34 @@ export function useExamDays() {
         id: d.id,
         ...(d.data() as Omit<ExamDay, "id">),
       }));
-      setExams(arr);
+      setAllItems(arr);
       setLoading(false);
     });
 
     return () => unsub();
   }, [accountId]);
 
+  const exams = useMemo(
+    () => allItems.filter((e) => e.type !== "event"),
+    [allItems]
+  );
+
+  const events = useMemo(
+    () => allItems.filter((e) => e.type === "event"),
+    [allItems]
+  );
+
   const examDayKeys = useMemo(() => {
     const set = new Set<string>();
     for (const e of exams) set.add(e.date);
     return set;
   }, [exams]);
+
+  const eventDayKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of events) set.add(e.date);
+    return set;
+  }, [events]);
 
   const getExamForDay = useCallback(
     (dayKey: string) => exams.find((e) => e.date === dayKey) ?? null,
@@ -173,10 +192,21 @@ export function useExamDays() {
     [exams]
   );
 
+  const getEventsForDay = useCallback(
+    (dayKey: string) => events.filter((e) => e.date === dayKey),
+    [events]
+  );
+
   async function addExam(exam: Omit<ExamDay, "id">) {
     if (!accountId) return;
     const ref = collection(db, "accounts", accountId, "examDays");
-    await addDoc(ref, exam);
+    await addDoc(ref, { ...exam, type: "exam" });
+  }
+
+  async function addEvent(event: Omit<ExamDay, "id">) {
+    if (!accountId) return;
+    const ref = collection(db, "accounts", accountId, "examDays");
+    await addDoc(ref, { ...event, type: "event" });
   }
 
   async function removeExam(examId: string) {
@@ -185,13 +215,25 @@ export function useExamDays() {
     await deleteDoc(ref);
   }
 
+  async function removeEvent(eventId: string) {
+    if (!accountId) return;
+    const ref = doc(db, "accounts", accountId, "examDays", eventId);
+    await deleteDoc(ref);
+  }
+
   return {
+    allItems,
     exams,
+    events,
     loading,
     examDayKeys,
+    eventDayKeys,
     getExamForDay,
     getExamsForDay,
+    getEventsForDay,
     addExam,
+    addEvent,
     removeExam,
+    removeEvent,
   };
 }
