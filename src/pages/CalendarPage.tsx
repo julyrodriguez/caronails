@@ -444,16 +444,20 @@ export default function CalendarPage() {
                         : "bg-transparent text-[#826F84]/35 border border-transparent"
                     }`}
                   >
-                    {/* Background watermark: appointment count (~80% visible) */}
+                    {/* Background watermark: appointment count bigger than card (~80% visible) */}
                     {countAppts > 0 && (
                       <span
                         aria-hidden="true"
-                        className={`pointer-events-none select-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 text-[36px] sm:text-[40px] font-black leading-none tracking-tighter ${
+                        className={`pointer-events-none select-none absolute -bottom-3.5 left-1/2 -translate-x-1/2 font-black leading-[0.82] tracking-tighter ${
+                          countAppts >= 10
+                            ? "text-[58px] sm:text-[66px]"
+                            : "text-[76px] sm:text-[84px]"
+                        } ${
                           isSelected
                             ? "text-white/22"
                             : isToday
                             ? "text-[#6E6873]/22"
-                            : "text-[#7A7480]/22"
+                            : "text-[#7A7480]/20"
                         }`}
                       >
                         {countAppts}
@@ -563,12 +567,14 @@ export default function CalendarPage() {
                     {count > 0 && (
                       <span
                         aria-hidden="true"
-                        className={`pointer-events-none select-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 text-[36px] font-black leading-none tracking-tighter ${
+                        className={`pointer-events-none select-none absolute -bottom-3.5 left-1/2 -translate-x-1/2 font-black leading-[0.82] tracking-tighter ${
+                          count >= 10 ? "text-[60px]" : "text-[82px]"
+                        } ${
                           isSelected
                             ? "text-white/22"
                             : isToday
                             ? "text-[#6E6873]/22"
-                            : "text-[#7A7480]/22"
+                            : "text-[#7A7480]/20"
                         }`}
                       >
                         {count}
