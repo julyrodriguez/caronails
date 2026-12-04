@@ -432,7 +432,7 @@ export default function CalendarPage() {
                   <button
                     key={idx}
                     onClick={() => setSelectedDate(date)}
-                    className={`relative min-h-[58px] p-1 rounded-2xl flex flex-col items-center justify-between transition-all duration-150 active:scale-95 ${
+                    className={`relative overflow-hidden min-h-[58px] p-1 rounded-2xl flex flex-col items-center justify-between transition-all duration-150 active:scale-95 ${
                       isSelected
                         ? "bg-[#D48C9E] text-white shadow-md shadow-[#D48C9E]/35 border-2 border-[#D48C9E]"
                         : isToday
@@ -444,8 +444,24 @@ export default function CalendarPage() {
                         : "bg-transparent text-[#826F84]/35 border border-transparent"
                     }`}
                   >
+                    {/* Background watermark: appointment count (~80% visible) */}
+                    {countAppts > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none select-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 text-[36px] sm:text-[40px] font-black leading-none tracking-tighter ${
+                          isSelected
+                            ? "text-white/22"
+                            : isToday
+                            ? "text-[#6E6873]/22"
+                            : "text-[#7A7480]/22"
+                        }`}
+                      >
+                        {countAppts}
+                      </span>
+                    )}
+
                     <span
-                      className={`text-xs font-black ${
+                      className={`relative z-10 text-xs font-black ${
                         isSelected ? "text-white" : isToday ? "text-[#2E1E2F]" : ""
                       }`}
                     >
@@ -453,7 +469,7 @@ export default function CalendarPage() {
                     </span>
 
                     {/* Indicator Dots / Badges */}
-                    <div className="flex items-center gap-0.5 mt-auto mb-0.5">
+                    <div className="relative z-10 flex items-center gap-0.5 mt-auto mb-0.5">
                       {countAppts > 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
@@ -534,7 +550,7 @@ export default function CalendarPage() {
                   <button
                     key={dk}
                     onClick={() => setSelectedDate(date)}
-                    className={`flex-1 py-3 px-1 rounded-2xl flex flex-col items-center gap-1 transition-all ${
+                    className={`relative overflow-hidden flex-1 py-3 px-1 rounded-2xl flex flex-col items-center gap-1 transition-all ${
                       isSelected
                         ? "bg-[#D48C9E] text-white shadow-md shadow-[#D48C9E]/35 border-2 border-[#D48C9E] scale-105"
                         : isToday
@@ -544,11 +560,25 @@ export default function CalendarPage() {
                         : "bg-[#FAF5F8] text-[#2E1E2F] hover:bg-white border border-[#EED7E2]"
                     }`}
                   >
-                    <span className="text-[10px] uppercase font-extrabold opacity-80">
+                    {count > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none select-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 text-[36px] font-black leading-none tracking-tighter ${
+                          isSelected
+                            ? "text-white/22"
+                            : isToday
+                            ? "text-[#6E6873]/22"
+                            : "text-[#7A7480]/22"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
+                    <span className="relative z-10 text-[10px] uppercase font-extrabold opacity-80">
                       {weekdayName(date.getDay()).slice(0, 3)}
                     </span>
-                    <span className="text-sm font-black">{date.getDate()}</span>
-                    <div className="flex gap-0.5">
+                    <span className="relative z-10 text-sm font-black">{date.getDate()}</span>
+                    <div className="relative z-10 flex gap-0.5">
                       {count > 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
