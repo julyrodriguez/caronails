@@ -66,6 +66,119 @@ function sameDay(a: Date, b: Date) {
   );
 }
 
+function isChristmasDay(d: Date) {
+  return d.getMonth() === 11 && d.getDate() === 25;
+}
+
+function getPaymentConfettiColors() {
+  const isDecember = new Date().getMonth() === 11;
+  return isDecember
+    ? ["#D9535F", "#4E9B78", "#F4C44E", "#D48C9E", "#FFFFFF"]
+    : ["#D48C9E", "#4E9B78", "#EED7E2", "#FFD700"];
+}
+
+function ChristmasGarland() {
+  const bulbs = [
+    { x: 26, y: 11.5, color: "#F4C44E", delay: "0s" },
+    { x: 64, y: 14.5, color: "#D48C9E", delay: "0.4s" },
+    { x: 102, y: 11.5, color: "#4E9B78", delay: "0.9s" },
+    { x: 140, y: 14.5, color: "#D9535F", delay: "1.3s" },
+    { x: 180, y: 11.5, color: "#F4C44E", delay: "0.2s" },
+    { x: 220, y: 14.5, color: "#D48C9E", delay: "0.7s" },
+    { x: 258, y: 11.5, color: "#4E9B78", delay: "1.1s" },
+    { x: 296, y: 14.5, color: "#D9535F", delay: "1.6s" },
+    { x: 334, y: 11.5, color: "#F4C44E", delay: "0.5s" },
+  ];
+
+  return (
+    <div
+      className="pointer-events-none absolute top-0 left-0 right-0 h-5 overflow-hidden select-none"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 360 22"
+        preserveAspectRatio="none"
+        className="w-full h-full"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Cable delicado */}
+        <path
+          d="M0 3 Q 45 14, 90 6 T 180 6 T 270 6 T 360 3"
+          stroke="#C8B2BF"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+        {bulbs.map((b, i) => (
+          <g key={i} style={{ color: b.color }}>
+            <line
+              x1={b.x}
+              y1={b.y - 4.2}
+              x2={b.x}
+              y2={b.y - 2}
+              stroke="#B59EAD"
+              strokeWidth="1"
+            />
+            <ellipse
+              cx={b.x}
+              cy={b.y}
+              rx="2.3"
+              ry="3.1"
+              fill={b.color}
+              className="christmas-bulb"
+              style={{ animationDelay: b.delay }}
+            />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function ChristmasTreeIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Estrella dorada */}
+      <path
+        d="M12 1.8L13.05 3.95L15.4 4.3L13.7 5.95L14.1 8.3L12 7.2L9.9 8.3L10.3 5.95L8.6 4.3L10.95 3.95L12 1.8Z"
+        fill="#F4C44E"
+        stroke="#D49B27"
+        strokeWidth="0.6"
+        strokeLinejoin="round"
+      />
+      {/* Capa inferior */}
+      <path
+        d="M12 10.5L4.5 19.2H19.5L12 10.5Z"
+        fill="#2F7D57"
+      />
+      {/* Capa media */}
+      <path
+        d="M12 8.2L5.8 15.6H18.2L12 8.2Z"
+        fill="#3B9368"
+      />
+      {/* Capa superior */}
+      <path
+        d="M12 6.2L7.5 11.8H16.5L12 6.2Z"
+        fill="#4E9B78"
+      />
+      {/* Tronco */}
+      <rect x="10.4" y="19.2" width="3.2" height="3" rx="0.8" fill="#8C5A3C" />
+      {/* Esferas decorativas */}
+      <circle cx="10.6" cy="11.2" r="0.9" fill="#F9DDE5" />
+      <circle cx="13.8" cy="13.8" r="0.95" fill="#F4C44E" />
+      <circle cx="9.2" cy="15.8" r="0.95" fill="#E87A90" />
+      <circle cx="14.9" cy="17.4" r="0.95" fill="#F9DDE5" />
+      <circle cx="11.7" cy="17.7" r="0.85" fill="#F4C44E" />
+    </svg>
+  );
+}
+
 export default function CalendarPage() {
   const [, setLocation] = useLocation();
   const { accountId } = useAccount();
@@ -189,7 +302,7 @@ export default function CalendarPage() {
           particleCount: 50,
           spread: 60,
           origin: { y: 0.8 },
-          colors: ["#D48C9E", "#4E9B78", "#EED7E2", "#FFD700"],
+          colors: getPaymentConfettiColors(),
         });
         setToast({
           type: "ok",
@@ -269,7 +382,7 @@ export default function CalendarPage() {
           particleCount: 50,
           spread: 60,
           origin: { y: 0.8 },
-          colors: ["#D48C9E", "#4E9B78", "#FFD700"],
+          colors: getPaymentConfettiColors(),
         });
       }
 
@@ -368,7 +481,12 @@ export default function CalendarPage() {
 
         {/* View 1: Month Calendar Grid */}
         {mode === "calendar" && (
-          <div className="glass-card rounded-3xl p-4 sm:p-5 subtle-shadow border border-[#EED7E2]">
+          <div
+            className={`relative overflow-hidden glass-card rounded-3xl p-4 sm:p-5 ${
+              currentMonthDate.getMonth() === 11 ? "pt-6 sm:pt-6" : ""
+            } subtle-shadow border border-[#EED7E2]`}
+          >
+            {currentMonthDate.getMonth() === 11 && <ChristmasGarland />}
             {/* Month Header Navigation */}
             <div className="flex items-center justify-between mb-3 px-1">
               <h2 className="text-base font-extrabold text-[#2E1E2F] capitalize">
@@ -415,6 +533,7 @@ export default function CalendarPage() {
                 const isSelected = sameDay(date, selectedDate);
                 const isCurrentMonth = date.getMonth() === currentMonthDate.getMonth();
                 const isToday = sameDay(date, new Date());
+                const isChristmas = isChristmasDay(date);
 
                 // Turnos del día
                 const countAppts = allMonthAppointments.filter(
@@ -432,11 +551,14 @@ export default function CalendarPage() {
                   <button
                     key={idx}
                     onClick={() => setSelectedDate(date)}
+                    title={isChristmas ? "Navidad 🎄" : undefined}
                     className={`relative min-h-[58px] p-1 rounded-2xl flex flex-col items-center justify-between transition-all duration-150 active:scale-95 ${
                       isSelected
                         ? "bg-[#D48C9E] text-white shadow-md shadow-[#D48C9E]/35 border-2 border-[#D48C9E]"
                         : isToday
                         ? `bg-[#FCD8E3] text-[#2E1E2F] font-black ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#F3BCCB]"} shadow-xs`
+                        : isChristmas
+                        ? `bg-[#EBF8F2] text-[#2E1E2F] font-bold shadow-xs hover:bg-[#DFF3E9] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#B7DFC8]"}`
                         : hasAppts
                         ? "bg-white text-[#2E1E2F] border-2 border-[#D48C9E] font-bold shadow-xs hover:bg-[#FBF0F4]"
                         : isCurrentMonth
@@ -445,12 +567,20 @@ export default function CalendarPage() {
                     }`}
                   >
                     <span
-                      className={`text-xs font-black ${
+                      className={`text-xs font-black leading-none ${
                         isSelected ? "text-white" : isToday ? "text-[#2E1E2F]" : ""
                       }`}
                     >
                       {date.getDate()}
                     </span>
+
+                    {isChristmas && (
+                      <ChristmasTreeIcon
+                        className={`w-5 h-5 my-0.5 transition-transform ${
+                          isSelected ? "drop-shadow-[0_1px_2px_rgba(255,255,255,0.65)] scale-105" : ""
+                        }`}
+                      />
+                    )}
 
                     {/* Indicator Dots / Badges */}
                     <div className="flex items-center gap-0.5 mt-auto mb-0.5">
@@ -516,11 +646,17 @@ export default function CalendarPage() {
 
         {/* View 2: Week Strip Carousel */}
         {mode === "week" && (
-          <div className="glass-card rounded-3xl p-4 subtle-shadow border border-[#EED7E2]">
+          <div
+            className={`relative overflow-hidden glass-card rounded-3xl p-4 ${
+              currentWeekDays.some((d) => d.getMonth() === 11) ? "pt-6" : ""
+            } subtle-shadow border border-[#EED7E2]`}
+          >
+            {currentWeekDays.some((d) => d.getMonth() === 11) && <ChristmasGarland />}
             <div className="flex items-center justify-between gap-1">
               {currentWeekDays.map((date) => {
                 const isSelected = sameDay(date, selectedDate);
                 const isToday = sameDay(date, new Date());
+                const isChristmas = isChristmasDay(date);
                 const dk = dayKeyFromDate(date);
                 const count = allMonthAppointments.filter(
                   (a) => a.dayKey === dk && !a.canceled
@@ -534,11 +670,14 @@ export default function CalendarPage() {
                   <button
                     key={dk}
                     onClick={() => setSelectedDate(date)}
+                    title={isChristmas ? "Navidad 🎄" : undefined}
                     className={`flex-1 py-3 px-1 rounded-2xl flex flex-col items-center gap-1 transition-all ${
                       isSelected
                         ? "bg-[#D48C9E] text-white shadow-md shadow-[#D48C9E]/35 border-2 border-[#D48C9E] scale-105"
                         : isToday
                         ? `bg-[#FCD8E3] text-[#2E1E2F] font-black ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#F3BCCB]"}`
+                        : isChristmas
+                        ? `bg-[#EBF8F2] text-[#2E1E2F] font-bold hover:bg-[#DFF3E9] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#B7DFC8]"}`
                         : hasAppts
                         ? "bg-white text-[#2E1E2F] border-2 border-[#D48C9E] shadow-xs font-bold hover:bg-[#FBF0F4]"
                         : "bg-[#FAF5F8] text-[#2E1E2F] hover:bg-white border border-[#EED7E2]"
@@ -547,7 +686,10 @@ export default function CalendarPage() {
                     <span className="text-[10px] uppercase font-extrabold opacity-80">
                       {weekdayName(date.getDay()).slice(0, 3)}
                     </span>
-                    <span className="text-sm font-black">{date.getDate()}</span>
+                    <span className="text-sm font-black flex items-center gap-0.5">
+                      {date.getDate()}
+                      {isChristmas && <ChristmasTreeIcon className="w-3.5 h-3.5" />}
+                    </span>
                     <div className="flex gap-0.5">
                       {count > 0 && (
                         <span
@@ -600,6 +742,12 @@ export default function CalendarPage() {
                 {sameDay(selectedDate, new Date()) && (
                   <span className="px-2 py-0.5 rounded-full bg-[#FBF0F4] text-[#D48C9E] text-[10px] font-extrabold border border-[#EED7E2] shrink-0">
                     Hoy
+                  </span>
+                )}
+                {isChristmasDay(selectedDate) && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EBF8F2] text-[#2F7D57] text-[10px] font-extrabold border border-[#B7DFC8] shrink-0">
+                    <ChristmasTreeIcon className="w-3 h-3" />
+                    Navidad
                   </span>
                 )}
               </div>

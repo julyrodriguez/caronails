@@ -71,11 +71,14 @@ export default function ClientDetailPage() {
     try {
       await updateAppointment(accountId, appt.id, { paid: newPaidStatus });
       if (newPaidStatus) {
+        const isDecember = new Date().getMonth() === 11;
         confetti({
           particleCount: 50,
           spread: 60,
           origin: { y: 0.8 },
-          colors: ["#D48C9E", "#4E9B78", "#FFD700"],
+          colors: isDecember
+            ? ["#D9535F", "#4E9B78", "#F4C44E", "#D48C9E", "#FFFFFF"]
+            : ["#D48C9E", "#4E9B78", "#FFD700"],
         });
         setToast({
           type: "ok",

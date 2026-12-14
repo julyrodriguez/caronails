@@ -103,6 +103,28 @@
   animation: bannerSlideInFromLeft 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes christmasTwinkle {
+  0%, 100% {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+}
+
+.christmas-bulb {
+  animation: christmasTwinkle 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
