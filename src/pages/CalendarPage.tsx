@@ -24,6 +24,7 @@ import BottomNav from "../components/BottomNav";
 import Modal from "../components/Modal";
 import Toast, { ToastMessage } from "../components/Toast";
 import UpcomingEventsBanner from "../components/UpcomingEventsBanner";
+import { triggerSantaSleigh } from "../components/SantaSleighOverlay";
 import { useAccount } from "../hooks/useAccount";
 import {
   useAppointmentsByRange,
@@ -70,11 +71,17 @@ function isChristmasDay(d: Date) {
   return d.getMonth() === 11 && d.getDate() === 25;
 }
 
-function getPaymentConfettiColors() {
-  const isDecember = new Date().getMonth() === 11;
-  return isDecember
-    ? ["#D9535F", "#4E9B78", "#F4C44E", "#D48C9E", "#FFFFFF"]
-    : ["#D48C9E", "#4E9B78", "#EED7E2", "#FFD700"];
+function celebratePayment() {
+  if (new Date().getMonth() === 11) {
+    triggerSantaSleigh();
+  } else {
+    confetti({
+      particleCount: 50,
+      spread: 60,
+      origin: { y: 0.8 },
+      colors: ["#D48C9E", "#4E9B78", "#EED7E2", "#FFD700"],
+    });
+  }
 }
 
 function ChristmasGarland() {
@@ -298,12 +305,7 @@ export default function CalendarPage() {
     try {
       await updateAppointment(accountId, appt.id, { paid: newPaidStatus });
       if (newPaidStatus) {
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: getPaymentConfettiColors(),
-        });
+        celebratePayment();
         setToast({
           type: "ok",
           title: "¡Turno Cobrado!",
@@ -378,12 +380,7 @@ export default function CalendarPage() {
       });
 
       if (editPaid && !selectedAppt.paid && !editCanceled) {
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: getPaymentConfettiColors(),
-        });
+        celebratePayment();
       }
 
       setIsEditing(false);

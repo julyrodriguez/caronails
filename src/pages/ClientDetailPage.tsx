@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { doc, onSnapshot } from "firebase/firestore";
 import confetti from "canvas-confetti";
+import { triggerSantaSleigh } from "../components/SantaSleighOverlay";
 
 import AppHeader from "../components/AppHeader";
 import BottomNav from "../components/BottomNav";
@@ -71,15 +72,16 @@ export default function ClientDetailPage() {
     try {
       await updateAppointment(accountId, appt.id, { paid: newPaidStatus });
       if (newPaidStatus) {
-        const isDecember = new Date().getMonth() === 11;
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: isDecember
-            ? ["#D9535F", "#4E9B78", "#F4C44E", "#D48C9E", "#FFFFFF"]
-            : ["#D48C9E", "#4E9B78", "#FFD700"],
-        });
+        if (new Date().getMonth() === 11) {
+          triggerSantaSleigh();
+        } else {
+          confetti({
+            particleCount: 50,
+            spread: 60,
+            origin: { y: 0.8 },
+            colors: ["#D48C9E", "#4E9B78", "#FFD700"],
+          });
+        }
         setToast({
           type: "ok",
           title: "¡Turno Cobrado!",

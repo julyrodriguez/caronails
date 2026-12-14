@@ -11,6 +11,7 @@ import ClientsPage from "./pages/ClientsPage";
 import ClientDetailPage from "./pages/ClientDetailPage";
 import StatsPage from "./pages/StatsPage";
 import FacultyPage from "./pages/FacultyPage";
+import SantaSleighOverlay from "./components/SantaSleighOverlay";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, loading } = useAuthUser();
@@ -40,41 +41,44 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
 export default function App() {
   return (
-    <Switch>
-      <Route path="/login" component={LoginPage} />
+    <>
+      <SantaSleighOverlay />
+      <Switch>
+        <Route path="/login" component={LoginPage} />
 
-      <Route path="/">
-        <Redirect to="/calendar" />
-      </Route>
+        <Route path="/">
+          <Redirect to="/calendar" />
+        </Route>
 
-      <Route path="/calendar">
-        {() => <ProtectedRoute component={CalendarPage} />}
-      </Route>
+        <Route path="/calendar">
+          {() => <ProtectedRoute component={CalendarPage} />}
+        </Route>
 
-      <Route path="/appointments">
-        {() => <ProtectedRoute component={AppointmentsPage} />}
-      </Route>
+        <Route path="/appointments">
+          {() => <ProtectedRoute component={AppointmentsPage} />}
+        </Route>
 
-      <Route path="/clients">
-        {() => <ProtectedRoute component={ClientsPage} />}
-      </Route>
+        <Route path="/clients">
+          {() => <ProtectedRoute component={ClientsPage} />}
+        </Route>
 
-      <Route path="/clients/:clientId">
-        {() => <ProtectedRoute component={ClientDetailPage} />}
-      </Route>
+        <Route path="/clients/:clientId">
+          {() => <ProtectedRoute component={ClientDetailPage} />}
+        </Route>
 
-      <Route path="/stats">
-        {() => <ProtectedRoute component={StatsPage} />}
-      </Route>
+        <Route path="/stats">
+          {() => <ProtectedRoute component={StatsPage} />}
+        </Route>
 
-      <Route path="/faculty">
-        {() => <ProtectedRoute component={FacultyPage} />}
-      </Route>
+        <Route path="/faculty">
+          {() => <ProtectedRoute component={FacultyPage} />}
+        </Route>
 
-      {/* Fallback */}
-      <Route>
-        <Redirect to="/calendar" />
-      </Route>
-    </Switch>
+        {/* Fallback */}
+        <Route>
+          <Redirect to="/calendar" />
+        </Route>
+      </Switch>
+    </>
   );
 }

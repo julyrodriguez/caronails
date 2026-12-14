@@ -125,6 +125,78 @@
   }
 }
 
+@keyframes santaSleighFly {
+  0% {
+    transform: translate3d(-310px, 8px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(25vw, -12px, 0) rotate(2deg);
+  }
+  60% {
+    transform: translate3d(62vw, 10px, 0) rotate(-2deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 80px), -14px, 0) rotate(3deg);
+    opacity: 0;
+  }
+}
+
+@keyframes santaGiftDrop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(4px, 24px, 0) scale(1.05) rotate(calc(var(--gift-spin, 18deg) * 0.4));
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-12px, 58vh, 0) scale(0.95) rotate(var(--gift-spin, 18deg));
+    opacity: 0;
+  }
+}
+
+@keyframes santaSparkleDrop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(10px, 34vh, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.santa-sleigh-fly {
+  will-change: transform, opacity;
+  animation: santaSleighFly 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.santa-gift-drop {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: santaGiftDrop 1.45s cubic-bezier(0.32, 0.08, 0.68, 0.92) both;
+}
+
+.santa-sparkle-drop {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: santaSparkleDrop 1.2s ease-out both;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
