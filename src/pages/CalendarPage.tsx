@@ -71,6 +71,14 @@ function isChristmasDay(d: Date) {
   return d.getMonth() === 11 && d.getDate() === 25;
 }
 
+function isNewYearDay(d: Date) {
+  return d.getMonth() === 0 && d.getDate() === 1;
+}
+
+function isBeachDay(d: Date) {
+  return d.getMonth() === 2 && d.getDate() >= 3 && d.getDate() <= 9;
+}
+
 function celebratePayment() {
   if (new Date().getMonth() === 11) {
     triggerSantaSleigh();
@@ -182,6 +190,110 @@ function ChristmasTreeIcon({ className = "w-5 h-5" }: { className?: string }) {
       <circle cx="9.2" cy="15.8" r="0.95" fill="#E87A90" />
       <circle cx="14.9" cy="17.4" r="0.95" fill="#F9DDE5" />
       <circle cx="11.7" cy="17.7" r="0.85" fill="#F4C44E" />
+    </svg>
+  );
+}
+
+function FireworksIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Fuegos artificiales principales (dorado y rose gold) */}
+      <g strokeLinecap="round" strokeWidth="1.5">
+        <line x1="12" y1="11" x2="12" y2="3.5" stroke="#E5A92B" />
+        <line x1="12" y1="11" x2="17.5" y2="5.8" stroke="#D48C9E" />
+        <line x1="12" y1="11" x2="19.5" y2="11" stroke="#E5A92B" />
+        <line x1="12" y1="11" x2="17" y2="16.2" stroke="#E86A7D" />
+        <line x1="12" y1="11" x2="12" y2="18.2" stroke="#D48C9E" />
+        <line x1="12" y1="11" x2="6.8" y2="16" stroke="#E5A92B" />
+        <line x1="12" y1="11" x2="4.5" y2="11" stroke="#E86A7D" />
+        <line x1="12" y1="11" x2="6.8" y2="5.8" stroke="#2D8A9E" />
+      </g>
+      {/* Centro brillante */}
+      <circle cx="12" cy="11" r="2.2" fill="#F4C44E" />
+      <circle cx="12" cy="11" r="1" fill="#FFFFFF" />
+      {/* Chispas exteriores */}
+      <circle cx="12" cy="2.2" r="1" fill="#F4C44E" />
+      <circle cx="19" cy="4.8" r="1" fill="#E86A7D" />
+      <circle cx="20.8" cy="11" r="0.95" fill="#F4C44E" />
+      <circle cx="18.4" cy="17.6" r="0.95" fill="#D48C9E" />
+      <circle cx="5.2" cy="17.4" r="0.95" fill="#2D8A9E" />
+      <circle cx="3.2" cy="11" r="0.95" fill="#E86A7D" />
+      <circle cx="5.5" cy="4.6" r="1" fill="#F4C44E" />
+      {/* Mini destello secundario */}
+      <circle cx="19.5" cy="20.2" r="0.9" fill="#E5A92B" />
+      <circle cx="17.5" cy="21" r="0.6" fill="#D48C9E" />
+    </svg>
+  );
+}
+
+function BeachIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Sol */}
+      <circle cx="17.5" cy="6.2" r="2.8" fill="#F4C44E" />
+      <circle cx="17.5" cy="6.2" r="4" fill="#F4C44E" opacity="0.22" />
+      {/* Tronco de palmera */}
+      <path
+        d="M9.8 18C9.2 14.2 8.4 11.4 7.5 8.8"
+        stroke="#9A6845"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {/* Hojas de palmera */}
+      <path
+        d="M7.5 8.8C5.2 7.2 3.2 7.7 2.4 9.2"
+        stroke="#3B9368"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.5 8.8C6 6.2 7.2 4.2 9 3.8"
+        stroke="#4E9B78"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.5 8.8C10 6.8 12.2 7.3 13 8.8"
+        stroke="#3B9368"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.5 8.8C9.5 9.2 11.2 10.4 11.6 11.8"
+        stroke="#4E9B78"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      {/* Arena */}
+      <path
+        d="M2.5 18.8C5.5 16.5 10.5 16.5 14 18.8H2.5Z"
+        fill="#E8C27A"
+      />
+      {/* Mar / Olas */}
+      <path
+        d="M2.5 19.6C5 18.3 7.5 18.3 10 19.6C12.5 20.9 15 20.9 17.5 19.6C19.2 18.7 20.6 18.7 21.8 19.4"
+        stroke="#2D8A9E"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.5 21.6C7 20.6 9.5 20.6 12 21.6C14.5 22.5 17 22.5 19.8 21.5"
+        stroke="#5BB4C7"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -531,6 +643,8 @@ export default function CalendarPage() {
                 const isCurrentMonth = date.getMonth() === currentMonthDate.getMonth();
                 const isToday = sameDay(date, new Date());
                 const isChristmas = isChristmasDay(date);
+                const isNewYear = isNewYearDay(date);
+                const isBeach = isBeachDay(date);
 
                 // Turnos del día
                 const countAppts = allMonthAppointments.filter(
@@ -544,11 +658,19 @@ export default function CalendarPage() {
 
                 const hasAppts = countAppts > 0;
 
+                const specialTitle = isChristmas
+                  ? "Navidad 🎄"
+                  : isNewYear
+                  ? "Año Nuevo 🎆"
+                  : isBeach
+                  ? "Playa 🏖️"
+                  : undefined;
+
                 return (
                   <button
                     key={idx}
                     onClick={() => setSelectedDate(date)}
-                    title={isChristmas ? "Navidad 🎄" : undefined}
+                    title={specialTitle}
                     className={`relative min-h-[58px] p-1 rounded-2xl flex flex-col items-center justify-between transition-all duration-150 active:scale-95 ${
                       isSelected
                         ? "bg-[#D48C9E] text-white shadow-md shadow-[#D48C9E]/35 border-2 border-[#D48C9E]"
@@ -556,6 +678,10 @@ export default function CalendarPage() {
                         ? `bg-[#FCD8E3] text-[#2E1E2F] font-black ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#F3BCCB]"} shadow-xs`
                         : isChristmas
                         ? `bg-[#EBF8F2] text-[#2E1E2F] font-bold shadow-xs hover:bg-[#DFF3E9] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#B7DFC8]"}`
+                        : isNewYear
+                        ? `bg-[#FFF9EB] text-[#2E1E2F] font-bold shadow-xs hover:bg-[#FEF2D6] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#F0D999]"}`
+                        : isBeach
+                        ? `bg-[#EBF6F9] text-[#2E1E2F] font-bold shadow-xs hover:bg-[#DDF0F6] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#B9DCE7]"}`
                         : hasAppts
                         ? "bg-white text-[#2E1E2F] border-2 border-[#D48C9E] font-bold shadow-xs hover:bg-[#FBF0F4]"
                         : isCurrentMonth
@@ -573,6 +699,20 @@ export default function CalendarPage() {
 
                     {isChristmas && (
                       <ChristmasTreeIcon
+                        className={`w-5 h-5 my-0.5 transition-transform ${
+                          isSelected ? "drop-shadow-[0_1px_2px_rgba(255,255,255,0.65)] scale-105" : ""
+                        }`}
+                      />
+                    )}
+                    {isNewYear && (
+                      <FireworksIcon
+                        className={`w-5 h-5 my-0.5 transition-transform ${
+                          isSelected ? "drop-shadow-[0_1px_2px_rgba(255,255,255,0.65)] scale-105" : ""
+                        }`}
+                      />
+                    )}
+                    {isBeach && (
+                      <BeachIcon
                         className={`w-5 h-5 my-0.5 transition-transform ${
                           isSelected ? "drop-shadow-[0_1px_2px_rgba(255,255,255,0.65)] scale-105" : ""
                         }`}
@@ -654,6 +794,8 @@ export default function CalendarPage() {
                 const isSelected = sameDay(date, selectedDate);
                 const isToday = sameDay(date, new Date());
                 const isChristmas = isChristmasDay(date);
+                const isNewYear = isNewYearDay(date);
+                const isBeach = isBeachDay(date);
                 const dk = dayKeyFromDate(date);
                 const count = allMonthAppointments.filter(
                   (a) => a.dayKey === dk && !a.canceled
@@ -663,11 +805,19 @@ export default function CalendarPage() {
                 const hasExam = examDayKeys.has(dk);
                 const hasEvent = eventDayKeys.has(dk);
 
+                const specialTitle = isChristmas
+                  ? "Navidad 🎄"
+                  : isNewYear
+                  ? "Año Nuevo 🎆"
+                  : isBeach
+                  ? "Playa 🏖️"
+                  : undefined;
+
                 return (
                   <button
                     key={dk}
                     onClick={() => setSelectedDate(date)}
-                    title={isChristmas ? "Navidad 🎄" : undefined}
+                    title={specialTitle}
                     className={`flex-1 py-3 px-1 rounded-2xl flex flex-col items-center gap-1 transition-all ${
                       isSelected
                         ? "bg-[#D48C9E] text-white shadow-md shadow-[#D48C9E]/35 border-2 border-[#D48C9E] scale-105"
@@ -675,6 +825,10 @@ export default function CalendarPage() {
                         ? `bg-[#FCD8E3] text-[#2E1E2F] font-black ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#F3BCCB]"}`
                         : isChristmas
                         ? `bg-[#EBF8F2] text-[#2E1E2F] font-bold hover:bg-[#DFF3E9] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#B7DFC8]"}`
+                        : isNewYear
+                        ? `bg-[#FFF9EB] text-[#2E1E2F] font-bold hover:bg-[#FEF2D6] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#F0D999]"}`
+                        : isBeach
+                        ? `bg-[#EBF6F9] text-[#2E1E2F] font-bold hover:bg-[#DDF0F6] ${hasAppts ? "border-2 border-[#D48C9E]" : "border border-[#B9DCE7]"}`
                         : hasAppts
                         ? "bg-white text-[#2E1E2F] border-2 border-[#D48C9E] shadow-xs font-bold hover:bg-[#FBF0F4]"
                         : "bg-[#FAF5F8] text-[#2E1E2F] hover:bg-white border border-[#EED7E2]"
@@ -686,6 +840,8 @@ export default function CalendarPage() {
                     <span className="text-sm font-black flex items-center gap-0.5">
                       {date.getDate()}
                       {isChristmas && <ChristmasTreeIcon className="w-3.5 h-3.5" />}
+                      {isNewYear && <FireworksIcon className="w-3.5 h-3.5" />}
+                      {isBeach && <BeachIcon className="w-3.5 h-3.5" />}
                     </span>
                     <div className="flex gap-0.5">
                       {count > 0 && (
@@ -745,6 +901,18 @@ export default function CalendarPage() {
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EBF8F2] text-[#2F7D57] text-[10px] font-extrabold border border-[#B7DFC8] shrink-0">
                     <ChristmasTreeIcon className="w-3 h-3" />
                     Navidad
+                  </span>
+                )}
+                {isNewYearDay(selectedDate) && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF9EB] text-[#B37E18] text-[10px] font-extrabold border border-[#F0D999] shrink-0">
+                    <FireworksIcon className="w-3 h-3" />
+                    Año Nuevo
+                  </span>
+                )}
+                {isBeachDay(selectedDate) && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EBF6F9] text-[#2D8A9E] text-[10px] font-extrabold border border-[#B9DCE7] shrink-0">
+                    <BeachIcon className="w-3 h-3" />
+                    Playa
                   </span>
                 )}
               </div>
